@@ -1,0 +1,12 @@
+{
+  "name": "eduplay-kids-app",
+  "version": "1.0.0",
+  "description": "Bilingual Educational Games & Puzzles App for Kids",
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/core": "^6.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0"
+  }
+}
