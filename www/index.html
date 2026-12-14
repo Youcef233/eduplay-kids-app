@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>أكاديمية الألعاب التعليمية | EduPlay Academy</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Geeza Pro', Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .card-flip { perspective: 1000px; }
+    .card-inner {
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .card-flipped .card-inner { transform: rotateY(180deg); }
+    .card-front, .card-back {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-back { transform: rotateY(180deg); }
+    @keyframes popIn {
+      0% { transform: scale(0.93); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popIn 0.24s ease-out forwards; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.3s ease-in-out; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-sky-50 to-emerald-50 min-h-screen text-slate-800">
+  <div id="app" class="max-w-xl mx-auto min-h-screen flex flex-col px-4 py-4">
+    <!-- Header -->
+    <header class="bg-white/90 backdrop-blur-md rounded-2xl shadow-sm border border-indigo-100 px-3.5 py-3 flex items-center justify-between mb-4 gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="btn-home" class="hidden w-9 h-9 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 transition active:scale-95" aria-label="Home">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        </button>
+        <div class="truncate">
+          <h1 id="app-title" class="text-sm sm:text-base font-extrabold text-indigo-950 truncate">أكاديمية الألعاب التعليمية</h1>
+          <p id="header-subtitle" class="text-xs text-slate-500 truncate">تعلّم والعب واجمع المكافآت</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-rewards-open" class="flex items-center gap-1 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1.5 rounded-xl transition active:scale-95" aria-label="Rewards">
+          <span class="text-amber-500 text-sm leading-none">⭐</span>
+          <span id="total-stars" class="font-extrabold text-amber-800 text-xs sm:text-sm">0</span>
+        </button>
+        <button id="btn-lang" class="h-9 px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition active:scale-95">EN</button>
+        <button id="btn-install-open" class="h-9 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1 transition active:scale-95" aria-label="Download">
+          <span>📲</span>
+          <span id="lbl-download-btn" class="hidden sm:inline">تحميل</span>
+        </button>
+        <button id="btn-sound" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition active:scale-95" aria-label="Sound">
+          <span id="sound-icon" class="text-base">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="flex-1 flex flex-col">
+      <!-- Home View -->
+      <section id="view-home" class="space-y-4 pop-in">
+        <div class="bg-gradient-to-l from-indigo-600 to-violet-600 rounded-3xl p-5 text-white shadow-md relative overflow-hidden">
+          <div class="relative z-10">
+            <span id="hero-badge" class="inline-block bg-white/20 text-white text-xs font-semibold px-3 py-1 rounded-full mb-2">دراسة ترفيهية للأطفال 🚀</span>
+            <h2 id="hero-title" class="text-xl sm:text-2xl font-extrabold mb-1">اختر مغامرتك التعليمية</h2>
+            <p id="hero-desc" class="text-indigo-100 text-sm">5 ألعاب وتحديات ذكاء بالعربية والإنجليزية مع أوسمة ومكافآت عند الفوز.</p>
+          </div>
+          <div class="absolute -left-3 -bottom-3 text-7xl opacity-20 select-none">🎓</div>
+        </div>
+
+        <!-- Difficulty Selector -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
+          <div class="flex items-center justify-between mb-2">
+            <span id="lbl-diff" class="text-xs font-bold text-slate-600">مستوى التحدي:</span>
+            <span id="difficulty-label" class="text-xs font-semibold text-indigo-600">متوسط</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-diff="easy" class="diff-btn py-2 px-3 rounded-xl text-xs font-bold border transition active:scale-95"></button>
+            <button data-diff="medium" class="diff-btn py-2 px-3 rounded-xl text-xs font-bold border transition active:scale-95"></button>
+            <button data-diff="hard" class="diff-btn py-2 px-3 rounded-xl text-xs font-bold border transition active:scale-95"></button>
+          </div>
+        </div>
+
+        <!-- Games Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <button data-game="math" class="game-card text-start bg-white hover:bg-sky-50/50 rounded-2xl p-4 shadow-sm border border-sky-100 transition active:scale-98 flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
+            <div class="w-13 h-13 w-14 h-14 rounded-2xl bg-sky-100 text-3xl flex items-center justify-center shrink-0">🧮</div>
+            <div class="flex-1">
+              <h3 id="card-math-t" class="font-extrabold text-slate-800 text-base">سباق الحساب</h3>
+              <p id="card-math-d" class="text-xs text-slate-500 mt-0.5">حلّ المسائل الرياضية بسرعة قبل انتهاء الوقت.</p>
+            </div>
+          </button>
+
+          <button data-game="riddles" class="game-card text-start bg-white hover:bg-violet-50/50 rounded-2xl p-4 shadow-sm border border-violet-100 transition active:scale-98 flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
+            <div class="w-14 h-14 rounded-2xl bg-violet-100 text-3xl flex items-center justify-center shrink-0">🧩</div>
+            <div class="flex-1">
+              <h3 id="card-riddles-t" class="font-extrabold text-slate-800 text-base">الألغاز الذكية</h3>
+              <p id="card-riddles-d" class="text-xs text-slate-500 mt-0.5">ألغاز منطقية وذكاء ممتعة مع تلميحات ومكافآت.</p>
+            </div>
+          </button>
+
+          <button data-game="memory" class="game-card text-start bg-white hover:bg-emerald-50/50 rounded-2xl p-4 shadow-sm border border-emerald-100 transition active:scale-98 flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-3xl flex items-center justify-center shrink-0">🧠</div>
+            <div class="flex-1">
+              <h3 id="card-mem-t" class="font-extrabold text-slate-800 text-base">ذاكرة الكلمات</h3>
+              <p id="card-mem-d" class="text-xs text-slate-500 mt-0.5">طابق كل صورة مع اسمها الصحيح بأقل محاولات.</p>
+            </div>
+          </button>
+
+          <button data-game="quiz" class="game-card text-start bg-white hover:bg-amber-50/50 rounded-2xl p-4 shadow-sm border border-amber-100 transition active:scale-98 flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-3xl flex items-center justify-center shrink-0">🌍</div>
+            <div class="flex-1">
+              <h3 id="card-quiz-t" class="font-extrabold text-slate-800 text-base">تحدي المعرفة</h3>
+              <p id="card-quiz-d" class="text-xs text-slate-500 mt-0.5">أسئلة علوم وجغرافيا وفضاء مع شرح تعليمي.</p>
+            </div>
+          </button>
+
+          <button data-game="words" class="game-card text-start bg-white hover:bg-rose-50/50 rounded-2xl p-4 shadow-sm border border-rose-100 transition active:scale-98 flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2 sm:col-span-2">
+            <div class="w-14 h-14 rounded-2xl bg-rose-100 text-3xl flex items-center justify-center shrink-0">🔤</div>
+            <div class="flex-1">
+              <h3 id="card-words-t" class="font-extrabold text-slate-800 text-base">تركيب الكلمات</h3>
+              <p id="card-words-d" class="text-xs text-slate-500 mt-0.5">رتّب الحروف المبعثرة لتكوين الكلمة الصحيحة باللغة المختارة.</p>
+            </div>
+          </button>
+        </div>
+
+        <div class="pt-1 flex justify-center gap-4 text-xs">
+          <button id="btn-rewards-link" class="text-amber-600 font-bold hover:underline">🏆 غرفة الجوائز والأوسمة</button>
+          <button id="btn-reset-stats" class="text-slate-400 hover:text-rose-500 underline">إعادة تعيين النجوم</button>
+        </div>
+      </section>
+
+      <!-- Math View -->
+      <section id="view-math" class="hidden flex-1 flex flex-col space-y-4 pop-in">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="bg-sky-100 text-sky-700 px-3 py-1.5 rounded-xl font-bold text-sm"><span id="lbl-m-score">النقاط</span>: <span id="math-score">0</span></div>
+            <div class="bg-amber-100 text-amber-700 px-3 py-1.5 rounded-xl font-bold text-sm">🔥 <span id="math-streak">0</span></div>
+          </div>
+          <div class="bg-rose-50 text-rose-600 px-3 py-1.5 rounded-xl font-extrabold text-sm">⏱ <span id="math-timer">45</span></div>
+        </div>
+
+        <div id="math-play-area" class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex-1 flex flex-col justify-center items-center text-center space-y-6">
+          <div id="lbl-m-prompt" class="text-xs font-bold text-sky-600 bg-sky-50 px-3 py-1 rounded-full">اختر الإجابة الصحيحة</div>
+          <div id="math-question" class="text-4xl sm:text-5xl font-black text-slate-800 tracking-wide" dir="ltr">12 + 8 = ?</div>
+          <div id="math-feedback" class="h-6 text-sm font-bold"></div>
+          <div id="math-options" class="grid grid-cols-2 gap-3 w-full max-w-sm"></div>
+        </div>
+
+        <div id="math-end-area" class="hidden bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex-1 flex flex-col justify-center items-center text-center space-y-4">
+          <div class="text-5xl">🏆</div>
+          <h3 id="lbl-m-end" class="text-2xl font-extrabold text-slate-800">انتهى الوقت!</h3>
+          <p class="text-slate-600 text-sm"><span id="lbl-m-res1">حققت</span> <span id="math-final-score" class="font-extrabold text-sky-600">0</span> <span id="lbl-m-res2">نقطة وكسبت</span> <span id="math-earned-stars" class="font-extrabold text-amber-500">0</span> ⭐</p>
+          <div class="flex gap-3 w-full max-w-xs pt-2">
+            <button id="btn-math-retry" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-2xl transition active:scale-95"></button>
+            <button class="btn-back-home flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-2xl transition active:scale-95"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Riddles View -->
+      <section id="view-riddles" class="hidden flex-1 flex flex-col space-y-4 pop-in">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-violet-100 flex items-center justify-between">
+          <div class="text-sm font-bold text-slate-700"><span id="lbl-r-num">اللغز</span> <span id="riddle-num">1</span> / <span id="riddle-total">5</span></div>
+          <div class="bg-violet-100 text-violet-800 px-3 py-1 rounded-xl font-bold text-sm"><span id="lbl-r-score">النقاط</span>: <span id="riddle-score">0</span></div>
+        </div>
+
+        <div id="riddle-play-area" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex-1 flex flex-col justify-between space-y-4">
+          <div class="space-y-3 text-center">
+            <div id="riddle-emoji" class="text-5xl">🧩</div>
+            <h3 id="riddle-question" class="text-lg sm:text-xl font-extrabold text-slate-800 leading-relaxed"></h3>
+            <button id="btn-riddle-hint" class="text-xs font-bold text-violet-600 bg-violet-50 hover:bg-violet-100 px-3 py-1.5 rounded-xl transition">💡 <span id="lbl-r-hint-btn">تلميح</span></button>
+            <p id="riddle-hint-text" class="hidden text-xs text-violet-700 bg-violet-50/60 p-2.5 rounded-xl"></p>
+          </div>
+
+          <div id="riddle-options" class="space-y-2.5"></div>
+
+          <div id="riddle-next-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-sm text-emerald-900 space-y-2">
+            <p id="riddle-exp-text" class="leading-relaxed"></p>
+            <button id="btn-riddle-next" class="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-2.5 rounded-xl transition active:scale-95"></button>
+          </div>
+        </div>
+
+        <div id="riddle-end-area" class="hidden bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex-1 flex flex-col justify-center items-center text-center space-y-4">
+          <div class="text-5xl">🧠</div>
+          <h3 id="lbl-r-end" class="text-2xl font-extrabold text-slate-800">عبقري الألغاز!</h3>
+          <p class="text-slate-600 text-sm"><span id="riddle-final-score" class="font-extrabold text-violet-600">0</span> / <span id="riddle-final-total">5</span></p>
+          <div class="flex gap-3 w-full max-w-xs pt-2">
+            <button id="btn-riddle-retry" class="flex-1 bg-violet-600 hover:bg-violet-700 text-white font-bold py-3 rounded-2xl transition active:scale-95"></button>
+            <button class="btn-back-home flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-2xl transition active:scale-95"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Memory View -->
+      <section id="view-memory" class="hidden flex-1 flex flex-col space-y-4 pop-in">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-100 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-xl font-bold text-sm"><span id="lbl-mem-pairs">الأزواج</span>: <span id="mem-matches">0</span>/<span id="mem-total">6</span></div>
+            <div class="bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl font-bold text-sm"><span id="lbl-mem-moves">المحاولات</span>: <span id="mem-moves">0</span></div>
+          </div>
+          <button id="btn-mem-restart" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition active:scale-95"></button>
+        </div>
+
+        <div id="mem-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3 flex-1 content-start"></div>
+
+        <div id="mem-end-banner" class="hidden bg-emerald-600 text-white rounded-2xl p-4 text-center space-y-2 shadow-md">
+          <p id="lbl-mem-win" class="font-extrabold text-lg">أحسنت! 🎉</p>
+          <p class="text-emerald-100 text-sm"><span id="mem-final-moves" class="font-bold">0</span> — +<span id="mem-earned-stars" class="font-bold">3</span> ⭐</p>
+          <button id="btn-mem-play-again" class="mt-2 bg-white text-emerald-700 font-bold px-5 py-2 rounded-xl text-sm active:scale-95 transition"></button>
+        </div>
+      </section>
+
+      <!-- Quiz View -->
+      <section id="view-quiz" class="hidden flex-1 flex flex-col space-y-4 pop-in">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-100 flex items-center justify-between">
+          <div class="text-sm font-bold text-slate-700"><span id="lbl-q-num">السؤال</span> <span id="quiz-num">1</span> / <span id="quiz-total">6</span></div>
+          <div class="bg-amber-100 text-amber-800 px-3 py-1 rounded-xl font-bold text-sm"><span id="lbl-q-score">الصحيحة</span>: <span id="quiz-score">0</span></div>
+        </div>
+
+        <div id="quiz-play-area" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex-1 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <span id="quiz-category" class="inline-block bg-amber-50 text-amber-700 text-xs font-bold px-3 py-1 rounded-full"></span>
+            <h3 id="quiz-question" class="text-lg sm:text-xl font-extrabold text-slate-800 leading-relaxed"></h3>
+          </div>
+          <div id="quiz-options" class="space-y-2.5"></div>
+          <div id="quiz-explanation-box" class="hidden bg-sky-50 border border-sky-200 rounded-2xl p-3.5 text-sm text-sky-900 space-y-2">
+            <p id="quiz-explanation-text" class="leading-relaxed"></p>
+            <button id="btn-quiz-next" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl transition active:scale-95"></button>
+          </div>
+        </div>
+
+        <div id="quiz-end-area" class="hidden bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex-1 flex flex-col justify-center items-center text-center space-y-4">
+          <div class="text-5xl">🌟</div>
+          <h3 id="lbl-q-end" class="text-2xl font-extrabold text-slate-800">رائع جداً!</h3>
+          <p class="text-slate-600 text-sm"><span id="quiz-final-score" class="font-extrabold text-amber-600">0</span> / <span id="quiz-final-total">6</span></p>
+          <div class="flex gap-3 w-full max-w-xs pt-2">
+            <button id="btn-quiz-retry" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-2xl transition active:scale-95"></button>
+            <button class="btn-back-home flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-2xl transition active:scale-95"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Words View -->
+      <section id="view-words" class="hidden flex-1 flex flex-col space-y-4 pop-in">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-100 flex items-center justify-between">
+          <div class="text-sm font-bold text-slate-700"><span id="lbl-w-num">الكلمة</span> <span id="word-num">1</span> / <span id="word-total">6</span></div>
+          <div class="bg-rose-100 text-rose-700 px-3 py-1 rounded-xl font-bold text-sm"><span id="lbl-w-score">النقاط</span>: <span id="word-score">0</span></div>
+        </div>
+
+        <div id="word-play-area" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex-1 flex flex-col justify-between space-y-5">
+          <div class="text-center space-y-2">
+            <span id="word-category" class="inline-block bg-rose-50 text-rose-600 text-xs font-bold px-3 py-1 rounded-full"></span>
+            <div id="word-emoji" class="text-5xl py-1">🦁</div>
+            <p id="word-hint" class="text-sm text-slate-500"></p>
+          </div>
+          <div id="word-answer-slots" class="flex flex-wrap justify-center gap-2 min-h-[52px] bg-slate-50 p-3 rounded-2xl border border-dashed border-slate-300"></div>
+          <div id="word-feedback" class="text-center text-sm font-bold h-5"></div>
+          <div id="word-letter-pool" class="flex flex-wrap justify-center gap-2"></div>
+          <div class="flex gap-2.5 pt-2">
+            <button id="btn-word-clear" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition active:scale-95"></button>
+            <button id="btn-word-skip" class="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold py-2.5 rounded-xl text-sm transition active:scale-95"></button>
+          </div>
+        </div>
+
+        <div id="word-end-area" class="hidden bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex-1 flex flex-col justify-center items-center text-center space-y-4">
+          <div class="text-5xl">📚</div>
+          <h3 id="lbl-w-end" class="text-2xl font-extrabold text-slate-800">أحسنت!</h3>
+          <p class="text-slate-600 text-sm"><span id="word-final-score" class="font-extrabold text-rose-600">0</span> / <span id="word-final-total">6</span></p>
+          <div class="flex gap-3 w-full max-w-xs pt-2">
+            <button id="btn-word-retry" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 rounded-2xl transition active:scale-95"></button>
+            <button class="btn-back-home flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-2xl transition active:scale-95"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rewards View -->
+      <section id="view-rewards" class="hidden flex-1 flex flex-col space-y-4 pop-in">
+        <div class="bg-gradient-to-l from-amber-500 to-orange-500 rounded-3xl p-5 text-white shadow-md flex items-center justify-between">
+          <div>
+            <h2 id="lbl-rew-title" class="text-xl font-extrabold">غرفة الجوائز والأوسمة 🏆</h2>
+            <p id="lbl-rew-sub" class="text-amber-100 text-xs mt-1">اجمع النجوم من الألعاب والألغاز لفتح الأوسمة!</p>
+          </div>
+          <div class="bg-white/20 px-3.5 py-2 rounded-2xl text-center">
+            <div class="text-xl font-black" id="rewards-stars-big">0 ⭐</div>
+          </div>
+        </div>
+        <div id="rewards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+    </main>
+
+    <!-- Install Modal -->
+    <div id="install-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl space-y-4 pop-in">
+        <div class="flex items-center justify-between">
+          <h3 id="lbl-mod-title" class="text-lg font-extrabold text-indigo-950">تنزيل التطبيق على هاتفك 📲</h3>
+          <button id="btn-install-close" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+        </div>
+        <button id="btn-download-html" class="w-full bg-gradient-to-l from-indigo-600 to-violet-600 text-white font-bold py-3.5 px-4 rounded-2xl shadow-sm transition active:scale-98 flex items-center justify-center gap-2">
+          <span>⬇️</span>
+          <span id="lbl-mod-dl">تنزيل ملف التطبيق (HTML)</span>
+        </button>
+        <p id="lbl-mod-note" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl leading-relaxed">افتح الملف المحمّل في متصفح Chrome أو Safari واختر «إضافة إلى الشاشة الرئيسية» لتثبيته كأيقونة تطبيق.</p>
+      </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'eduplay_bilingual_v2';
+      let state = { stars: 0, sound: true, difficulty: 'medium', lang: 'ar', view: 'home' };
+
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (typeof s.stars === 'number') state.stars = s.stars;
+        if (typeof s.sound === 'boolean') state.sound = s.sound;
+        if (['easy', 'medium', 'hard'].includes(s.difficulty)) state.difficulty = s.difficulty;
+        if (['ar', 'en'].includes(s.lang)) state.lang = s.lang;
+      } catch (e) {}
+
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            stars: state.stars, sound: state.sound, difficulty: state.difficulty, lang: state.lang
+          }));
+        } catch (e) {}
+      }
+
+      const i18n = {
+        ar: {
+          title: 'أكاديمية الألعاب التعليمية', sub: 'تعلّم والعب واجمع المكافآت',
+          langBtn: 'EN', dlBtn: 'تحميل',
+          heroBadge: 'دراسة ترفيهية للأطفال 🚀', heroTitle: 'اختر مغامرتك التعليمية',
+          heroDesc: '5 ألعاب وتحديات ذكاء بالعربية والإنجليزية مع أوسمة ومكافآت عند الفوز.',
+          diffLbl: 'مستوى التحدي:', diffs: { easy: 'سهل 🌱', medium: 'متوسط ⚡', hard: 'صعب 🔥' },
+          diffNames: { easy: 'سهل', medium: 'متوسط', hard: 'صعب' },
+          cards: {
+            math: ['سباق الحساب', 'حلّ المسائل الرياضية بسرعة قبل انتهاء الوقت.'],
+            riddles: ['الألغاز الذكية', 'ألغاز منطقية وذكاء ممتعة مع تلميحات ومكافآت.'],
+            mem: ['ذاكرة الكلمات', 'طابق كل صورة مع اسمها الصحيح بأقل محاولات.'],
+            quiz: ['تحدي المعرفة', 'أسئلة علوم وجغرافيا وفضاء مع شرح تعليمي.'],
+            words: ['تركيب الكلمات', 'رتّب الحروف المبعثرة لتكوين الكلمة الصحيحة باللغة المختارة.']
+          },
+          rewLink: '🏆 غرفة الجوائز والأوسمة', resetLink: 'إعادة تعيين النجوم',
+          resetToast: 'تمت إعادة تعيين النجوم بنجاح',
+          retry: 'العب مجدداً', menu: 'القائمة', next: 'التالي ⬅', clear: 'مسح', skip: 'تخطي',
+          mScore: 'النقاط', mPrompt: 'اختر الإجابة الصحيحة', mEnd: 'انتهى الوقت!', mRes1: 'حققت', mRes2: 'نقطة وكسبت',
+          mGood: 'إجابة صحيحة! 👏', mStreak: 'ممتاز! سلسلة +', mWrong: 'الصحيح هو',
+          rNum: 'اللغز', rScore: 'النقاط', rHint: 'تلميح', rEnd: 'عبقري الألغاز!',
+          memPairs: 'الأزواج', memMoves: 'المحاولات', memRestart: 'إعادة', memWin: 'أحسنت! أكملت جميع الأزواج 🎉', memAgain: 'جولة جديدة',
+          qNum: 'السؤال', qScore: 'الصحيحة', qEnd: 'رائع جداً!',
+          wNum: 'الكلمة', wScore: 'النقاط', wEnd: 'أحسنت في القراءة!', wGood: 'أحسنت! كلمة صحيحة 🎉', wBad: 'حاول مرة أخرى!',
+          rewTitle: 'غرفة الجوائز والأوسمة 🏆', rewSub: 'اجمع النجوم من الألعاب والألغاز لفتح الأوسمة!',
+          unlocked: 'مفتوح ✅', locked: 'يحتاج',
+          modTitle: 'تنزيل التطبيق على هاتفك 📲', modDl: 'تنزيل ملف التطبيق (HTML)',
+          modNote: 'افتح الملف المحمّل في متصفح Chrome أو Safari واختر «إضافة إلى الشاشة الرئيسية» لتثبيته كأيقونة تطبيق.',
+          dlToast: 'بدأ تنزيل التطبيق!'
+        },
+        en: {
+          title: 'EduPlay Kids Academy', sub: 'Learn, Play & Earn Rewards',
+          langBtn: 'عربي', dlBtn: 'Download',
+          heroBadge: 'Fun Learning for Kids 🚀', heroTitle: 'Choose Your Learning Adventure',
+          heroDesc: '5 bilingual games & brain puzzles in Arabic and English with unlockable reward badges.',
+          diffLbl: 'Difficulty:', diffs: { easy: 'Easy 🌱', medium: 'Medium ⚡', hard: 'Hard 🔥' },
+          diffNames: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
+          cards: {
+            math: ['Math Speed Race', 'Solve math problems quickly before time runs out.'],
+            riddles: ['Brain Riddles', 'Fun logic riddles with hints and star rewards.'],
+            mem: ['Word Memory', 'Match each picture with its name in minimal moves.'],
+            quiz: ['Knowledge Quiz', 'Science, space, and geography questions with explanations.'],
+            words: ['Word Builder', 'Unscramble letters to spell the word in your chosen language.']
+          },
+          rewLink: '🏆 Rewards & Trophy Room', resetLink: 'Reset Stars',
+          resetToast: 'Stars reset successfully',
+          retry: 'Play Again', menu: 'Menu', next: 'Next ➔', clear: 'Clear', skip: 'Skip',
+          mScore: 'Score', mPrompt: 'Pick the right answer', mEnd: 'Time is up!', mRes1: 'You scored', mRes2: 'points and earned',
+          mGood: 'Correct! 👏', mStreak: 'Awesome streak +', mWrong: 'Correct answer:',
+          rNum: 'Riddle', rScore: 'Score', rHint: 'Hint', rEnd: 'Riddle Master!',
+          memPairs: 'Pairs', memMoves: 'Moves', memRestart: 'Restart', memWin: 'Well done! All pairs matched 🎉', memAgain: 'New Round',
+          qNum: 'Question', qScore: 'Correct', qEnd: 'Great Job!',
+          wNum: 'Word', wScore: 'Score', wEnd: 'Spelling Star!', wGood: 'Awesome! Correct word 🎉', wBad: 'Try again!',
+          rewTitle: 'Rewards & Trophy Room 🏆', rewSub: 'Collect stars from games & puzzles to unlock badges!',
+          unlocked: 'Unlocked ✅', locked: 'Needs',
+          modTitle: 'Download App to Your Phone 📲', modDl: 'Download App File (HTML)',
+          modNote: 'Open the downloaded file in Chrome or Safari and tap "Add to Home Screen" to install it.',
+          dlToast: 'App download started!'
+        }
+      };
+
+      function t() { return i18n[state.lang]; }
+
+      function applyLang() {
+        const L = t();
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('app-title').textContent = L.title;
+        document.getElementById('header-subtitle').textContent = L.sub;
+        document.getElementById('btn-lang').textContent = L.langBtn;
+        document.getElementById('lbl-download-btn').textContent = L.dlBtn;
+        document.getElementById('hero-badge').textContent = L.heroBadge;
+        document.getElementById('hero-title').textContent = L.heroTitle;
+        document.getElementById('hero-desc').textContent = L.heroDesc;
+        document.getElementById('lbl-diff').textContent = L.diffLbl;
+        document.getElementById('card-math-t').textContent = L.cards.math[0];
+        document.getElementById('card-math-d').textContent = L.cards.math[1];
+        document.getElementById('card-riddles-t').textContent = L.cards.riddles[0];
+        document.getElementById('card-riddles-d').textContent = L.cards.riddles[1];
+        document.getElementById('card-mem-t').textContent = L.cards.mem[0];
+        document.getElementById('card-mem-d').textContent = L.cards.mem[1];
+        document.getElementById('card-quiz-t').textContent = L.cards.quiz[0];
+        document.getElementById('card-quiz-d').textContent = L.cards.quiz[1];
+        document.getElementById('card-words-t').textContent = L.cards.words[0];
+        document.getElementById('card-words-d').textContent = L.cards.words[1];
+        document.getElementById('btn-rewards-link').textContent = L.rewLink;
+        document.getElementById('btn-reset-stats').textContent = L.resetLink;
+
+        document.getElementById('lbl-m-score').textContent = L.mScore;
+        document.getElementById('lbl-m-prompt').textContent = L.mPrompt;
+        document.getElementById('lbl-m-end').textContent = L.mEnd;
+        document.getElementById('lbl-m-res1').textContent = L.mRes1;
+        document.getElementById('lbl-m-res2').textContent = L.mRes2;
+        document.getElementById('btn-math-retry').textContent = L.retry;
+
+        document.getElementById('lbl-r-num').textContent = L.rNum;
+        document.getElementById('lbl-r-score').textContent = L.rScore;
+        document.getElementById('lbl-r-hint-btn').textContent = L.rHint;
+        document.getElementById('btn-riddle-next').textContent = L.next;
+        document.getElementById('lbl-r-end').textContent = L.rEnd;
+        document.getElementById('btn-riddle-retry').textContent = L.retry;
+
+        document.getElementById('lbl-mem-pairs').textContent = L.memPairs;
+        document.getElementById('lbl-mem-moves').textContent = L.memMoves;
+        document.getElementById('btn-mem-restart').textContent = L.memRestart;
+        document.getElementById('lbl-mem-win').textContent = L.memWin;
+        document.getElementById('btn-mem-play-again').textContent = L.memAgain;
+
+        document.getElementById('lbl-q-num').textContent = L.qNum;
+        document.getElementById('lbl-q-score').textContent = L.qScore;
+        document.getElementById('btn-quiz-next').textContent = L.next;
+        document.getElementById('lbl-q-end').textContent = L.qEnd;
+        document.getElementById('btn-quiz-retry').textContent = L.retry;
+
+        document.getElementById('lbl-w-num').textContent = L.wNum;
+        document.getElementById('lbl-w-score').textContent = L.wScore;
+        document.getElementById('btn-word-clear').textContent = L.clear;
+        document.getElementById('btn-word-skip').textContent = L.skip;
+        document.getElementById('lbl-w-end').textContent = L.wEnd;
+        document.getElementById('btn-word-retry').textContent = L.retry;
+
+        document.getElementById('lbl-rew-title').textContent = L.rewTitle;
+        document.getElementById('lbl-rew-sub').textContent = L.rewSub;
+        document.getElementById('lbl-mod-title').textContent = L.modTitle;
+        document.getElementById('lbl-mod-dl').textContent = L.modDl;
+        document.getElementById('lbl-mod-note').textContent = L.modNote;
+
+        document.querySelectorAll('.btn-back-home').forEach(b => b.textContent = L.menu);
+        updateDiffUI();
+      }
+
+      // Audio
+      let audioCtx = null;
+      function playTone(type) {
+        if (!state.sound) return;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === 'good') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(523, now); osc.frequency.exponentialRampToValueAtTime(800, now + 0.13);
+          gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+          osc.start(now); osc.stop(now + 0.2);
+        } else if (type === 'bad') {
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(250, now); osc.frequency.linearRampToValueAtTime(160, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+          osc.start(now); osc.stop(now + 0.22);
+        } else if (type === 'win') {
+          [523, 659, 784, 1046].forEach((f, i) => {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.connect(g); g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(f, now + i * 0.08);
+            g.gain.setValueAtTime(0.12, now + i * 0.08); g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.24);
+            o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.24);
+          });
+        } else {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(420, now);
+          gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+          osc.start(now); osc.stop(now + 0.07);
+        }
+      }
+
+      function fireConfetti() {
+        if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 65, origin: { y: 0.65 } });
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0'); el.classList.add('opacity-100');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { el.classList.remove('opacity-100'); el.classList.add('opacity-0'); }, 2200);
+      }
+
+      function addStars(n) {
+        if (n <= 0) return;
+        state.stars += n;
+        document.getElementById('total-stars').textContent = state.stars;
+        save();
+      }
+
+      const views = {
+        home: document.getElementById('view-home'),
+        math: document.getElementById('view-math'),
+        riddles: document.getElementById('view-riddles'),
+        memory: document.getElementById('view-memory'),
+        quiz: document.getElementById('view-quiz'),
+        words: document.getElementById('view-words'),
+        rewards: document.getElementById('view-rewards')
+      };
+      let mathTimerId = null;
+
+      function switchView(name) {
+        if (mathTimerId) { clearInterval(mathTimerId); mathTimerId = null; }
+        state.view = name;
+        Object.keys(views).forEach(k => views[k].classList.toggle('hidden', k !== name));
+        document.getElementById('btn-home').classList.toggle('hidden', name === 'home');
+      }
+
+      function updateDiffUI() {
+        const L = t();
+        document.getElementById('difficulty-label').textContent = L.diffNames[state.difficulty];
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+          const d = btn.dataset.diff;
+          btn.textContent = L.diffs[d];
+          btn.className = d === state.difficulty
+            ? 'diff-btn py-2 px-3 rounded-xl text-xs font-bold border transition active:scale-95 bg-indigo-600 border-indigo-600 text-white shadow-sm'
+            : 'diff-btn py-2 px-3 rounded-xl text-xs font-bold border transition active:scale-95 bg-slate-50 border-slate-200 text-slate-600';
+        });
+      }
+
+      document.getElementById('total-stars').textContent = state.stars;
+      document.getElementById('sound-icon').textContent = state.sound ? '🔊' : '🔇';
+      applyLang();
+
+      document.getElementById('btn-lang').addEventListener('click', () => {
+        playTone('tap');
+        state.lang = state.lang === 'ar' ? 'en' : 'ar';
+        save();
+        applyLang();
+        if (state.view === 'rewards') renderRewards();
+        else if (state.view !== 'home') switchView('home');
+      });
+
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playTone('tap'); state.difficulty = btn.dataset.diff; updateDiffUI(); save();
+        });
+      });
+
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        state.sound = !state.sound;
+        document.getElementById('sound-icon').textContent = state.sound ? '🔊' : '🔇';
+        if (state.sound) playTone('tap');
+        save();
+      });
+
+      document.getElementById('btn-home').addEventListener('click', () => { playTone('tap'); switchView('home'); });
+      document.querySelectorAll('.btn-back-home').forEach(b => b.addEventListener('click', () => { playTone('tap'); switchView('home'); }));
+
+      document.getElementById('btn-reset-stats').addEventListener('click', () => {
+        state.stars = 0; document.getElementById('total-stars').textContent = '0'; save(); showToast(t().resetToast);
+      });
+
+      const modal = document.getElementById('install-modal');
+      document.getElementById('btn-install-open').addEventListener('click', () => { playTone('tap'); modal.classList.remove('hidden'); });
+      document.getElementById('btn-install-close').addEventListener('click', () => { playTone('tap'); modal.classList.add('hidden'); });
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+      document.getElementById('btn-download-html').addEventListener('click', () => {
+        playTone('good');
+        try {
+          const clone = document.documentElement.cloneNode(true);
+          const m = clone.querySelector('#install-modal'); if (m) m.classList.add('hidden');
+          const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = 'eduplay-academy.html';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(t().dlToast);
+        } catch (e) {}
+      });
+
+      // Rewards Room
+      const badges = [
+        { req: 5, emoji: '🌱', ar: ['بذرة الذكاء', 'اجمع 5 نجوم'], en: ['Smart Seed', 'Collect 5 stars'] },
+        { req: 15, emoji: '🧮', ar: ['عبقري الحساب', 'اجمع 15 نجمة'], en: ['Math Wizard', 'Collect 15 stars'] },
+        { req: 30, emoji: '🧩', ar: ['حلال الألغاز', 'اجمع 30 نجمة'], en: ['Riddle Master', 'Collect 30 stars'] },
+        { req: 50, emoji: '🌍', ar: ['مستكشف العالم', 'اجمع 50 نجمة'], en: ['World Explorer', 'Collect 50 stars'] },
+        { req: 80, emoji: '👑', ar: ['تاج المعرفة', 'اجمع 80 نجمة'], en: ['Knowledge Crown', 'Collect 80 stars'] },
+        { req: 120, emoji: '🚀', ar: ['بطل اللغتين', 'اجمع 120 نجمة'], en: ['Bilingual Hero', 'Collect 120 stars'] }
+      ];
+
+      function renderRewards() {
+        const L = t();
+        document.getElementById('rewards-stars-big').textContent = `${state.stars} ⭐`;
+        const grid = document.getElementById('rewards-grid');
+        grid.innerHTML = '';
+        badges.forEach(b => {
+          const ok = state.stars >= b.req;
+          const card = document.createElement('div');
+          card.className = ok
+            ? 'bg-white rounded-2xl p-4 border-2 border-amber-300 shadow-sm flex items-center gap-3'
+            : 'bg-slate-50 rounded-2xl p-4 border border-slate-200 opacity-75 flex items-center gap-3';
+          card.innerHTML = `
+            <div class="w-12 h-12 rounded-2xl ${ok ? 'bg-amber-100' : 'bg-slate-200'} text-2xl flex items-center justify-center shrink-0">${b.emoji}</div>
+            <div class="flex-1">
+              <div class="font-extrabold text-sm text-slate-800">${b[state.lang][0]}</div>
+              <div class="text-xs text-slate-500">${b[state.lang][1]}</div>
+            </div>
+            <span class="text-xs font-bold ${ok ? 'text-emerald-600' : 'text-slate-400'}">${ok ? L.unlocked : `${L.locked} ${b.req}⭐`}</span>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      document.getElementById('btn-rewards-open').addEventListener('click', () => { playTone('tap'); switchView('rewards'); renderRewards(); });
+      document.getElementById('btn-rewards-link').addEventListener('click', () => { playTone('tap'); switchView('rewards'); renderRewards(); });
+
+      document.querySelectorAll('.game-card').forEach(card => {
+        card.addEventListener('click', () => {
+          playTone('tap');
+          const g = card.dataset.game;
+          switchView(g);
+          if (g === 'math') startMath();
+          else if (g === 'riddles') startRiddles();
+          else if (g === 'memory') startMemory();
+          else if (g === 'quiz') startQuiz();
+          else if (g === 'words') startWords();
+        });
+      });
+
+      // 1. Math
+      let mathState = { score: 0, streak: 0, timeLeft: 45, ans: 0, locked: false };
+      function startMath() {
+        if (mathTimerId) clearInterval(mathTimerId);
+        mathState = { score: 0, streak: 0, timeLeft: 45, ans: 0, locked: false };
+        document.getElementById('math-play-area').classList.remove('hidden');
+        document.getElementById('math-end-area').classList.add('hidden');
+        updateMathHeader(); nextMath();
+        mathTimerId = setInterval(() => {
+          mathState.timeLeft--;
+          document.getElementById('math-timer').textContent = mathState.timeLeft;
+          if (mathState.timeLeft <= 0) { clearInterval(mathTimerId); mathTimerId = null; endMath(); }
+        }, 1000);
+      }
+      function updateMathHeader() {
+        document.getElementById('math-score').textContent = mathState.score;
+        document.getElementById('math-streak').textContent = mathState.streak;
+        document.getElementById('math-timer').textContent = mathState.timeLeft;
+      }
+      function nextMath() {
+        mathState.locked = false;
+        document.getElementById('math-feedback').textContent = '';
+        let a, b, op, ans;
+        if (state.difficulty === 'easy') {
+          op = Math.random() < 0.6 ? '+' : '-';
+          a = Math.floor(Math.random() * 15) + 1; b = Math.floor(Math.random() * 15) + 1;
+          if (op === '-' && b > a) [a, b] = [b, a];
+          ans = op === '+' ? a + b : a - b;
+        } else if (state.difficulty === 'medium') {
+          op = ['+', '-', '×'][Math.floor(Math.random() * 3)];
+          if (op === '×') { a = Math.floor(Math.random() * 10) + 2; b = Math.floor(Math.random() * 10) + 2; ans = a * b; }
+          else { a = Math.floor(Math.random() * 45) + 10; b = Math.floor(Math.random() * 35) + 5; if (op === '-' && b > a) [a, b] = [b, a]; ans = op === '+' ? a + b : a - b; }
+        } else {
+          op = ['+', '-', '×', '÷'][Math.floor(Math.random() * 4)];
+          if (op === '÷') { b = Math.floor(Math.random() * 11) + 2; ans = Math.floor(Math.random() * 12) + 2; a = b * ans; }
+          else if (op === '×') { a = Math.floor(Math.random() * 14) + 4; b = Math.floor(Math.random() * 12) + 3; ans = a * b; }
+          else { a = Math.floor(Math.random() * 90) + 20; b = Math.floor(Math.random() * 75) + 15; if (op === '-' && b > a) [a, b] = [b, a]; ans = op === '+' ? a + b : a - b; }
+        }
+        mathState.ans = ans;
+        document.getElementById('math-question').textContent = `${a} ${op} ${b} = ?`;
+        const opts = new Set([ans]);
+        while (opts.size < 4) {
+          const c = ans + (Math.floor(Math.random() * 9) + 1) * (Math.random() < 0.5 ? 1 : -1);
+          if (c >= 0) opts.add(c);
+        }
+        const box = document.getElementById('math-options'); box.innerHTML = '';
+        Array.from(opts).sort(() => Math.random() - 0.5).forEach(v => {
+          const btn = document.createElement('button');
+          btn.className = 'bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-sky-900 font-extrabold text-2xl py-4 rounded-2xl transition active:scale-95';
+          btn.textContent = v;
+          btn.addEventListener('click', () => {
+            if (mathState.locked) return;
+            mathState.locked = true;
+            const fb = document.getElementById('math-feedback');
+            const L = t();
+            if (v === mathState.ans) {
+              playTone('good'); mathState.streak++;
+              const pts = mathState.streak >= 3 ? 15 : 10; mathState.score += pts;
+              btn.className = 'bg-emerald-500 border-2 border-emerald-600 text-white font-extrabold text-2xl py-4 rounded-2xl';
+              fb.textContent = mathState.streak >= 3 ? `${L.mStreak}${pts}` : L.mGood;
+              fb.className = 'h-6 text-sm font-bold text-emerald-600';
+            } else {
+              playTone('bad'); mathState.streak = 0;
+              btn.className = 'bg-rose-500 border-2 border-rose-600 text-white font-extrabold text-2xl py-4 rounded-2xl shake';
+              fb.textContent = `${L.mWrong} ${mathState.ans}`;
+              fb.className = 'h-6 text-sm font-bold text-rose-600';
+            }
+            updateMathHeader();
+            setTimeout(() => { if (state.view === 'math' && mathState.timeLeft > 0) nextMath(); }, 550);
+          });
+          box.appendChild(btn);
+        });
+      }
+      function endMath() {
+        playTone('win');
+        const earned = Math.max(1, Math.floor(mathState.score / 25));
+        addStars(earned);
+        document.getElementById('math-play-area').classList.add('hidden');
+        document.getElementById('math-end-area').classList.remove('hidden');
+        document.getElementById('math-final-score').textContent = mathState.score;
+        document.getElementById('math-earned-stars').textContent = earned;
+        if (mathState.score >= 40) fireConfetti();
+      }
+      document.getElementById('btn-math-retry').addEventListener('click', () => { playTone('tap'); startMath(); });
+
+      // 2. Riddles (Bilingual)
+      const riddlesData = {
+        ar: [
+          { e: '🕰️', q: 'ما هو الشيء الذي يمشي بلا أرجل ولا يدخل إلا بالأذن؟', h: 'تسمعه كل يوم ولا تراه!', opts: ['الصوت', 'الساعة', 'الريح'], ans: 0, exp: 'الصوت ينتقل في الهواء ويدخل الأذن دون أرجل.' },
+          { e: '🗺️', q: 'ما هي المدينة التي فيها شوارع بلا سيارات، وبحار بلا ماء، وبيوت بلا ناس؟', h: 'نستخدمها لتحديد الأماكن!', opts: ['الصحراء', 'الخريطة', 'اللوحة'], ans: 1, exp: 'الخريطة ترسم المدن والبحار والشوارع على الورق.' },
+          { e: '🕯️', q: 'كلما أخذتَ منه كَبُر، فما هو؟', h: 'تراه في التراب عند الحفر!', opts: ['الجبل', 'الحفرة', 'البئر'], ans: 1, exp: 'الحفرة تكبر كلما أخذنا منها التراب!' },
+          { e: '🪞', q: 'تراني وتقلّدك في كل حركة دون أن تنطق بكلمة، فما هي؟', h: 'تقف أمامها كل صباح!', opts: ['المرآة', 'الصورة', 'النافذة'], ans: 0, exp: 'المرآة تعكس صورتك وحركاتك بدقة.' },
+          { e: '📅', q: 'ما هو الشيء الذي له أوراق كثيرة ولكنه ليس شجرة؟', h: 'تقرأ فيه كل يوم!', opts: ['الكتاب', 'الوردة', 'الريشة'], ans: 0, exp: 'الكتاب يحتوي على أوراق وصفحات مليئة بالمعرفة.' }
+        ],
+        en: [
+          { e: '🗺️', q: 'I have cities, but no houses. I have mountains, but no trees. I have water, but no fish. What am I?', h: 'You use it to find directions!', opts: ['A Map', 'A Desert', 'A Dream'], ans: 0, exp: 'A map shows cities, mountains, and oceans on paper!' },
+          { e: '🕯️', q: 'What gets bigger the more you take away from it?', h: 'Think about digging in the ground!', opts: ['A Mountain', 'A Hole', 'A Cloud'], ans: 1, exp: 'A hole grows larger the more dirt you take away.' },
+          { e: '🎹', q: 'What has many keys but cannot open a single door?', h: 'It makes music!', opts: ['A Piano', 'A Lock', 'A Wallet'], ans: 0, exp: 'A piano has 88 musical keys!' },
+          { e: '🕰️', q: 'What has hands and a face, but cannot hold anything or smile?', h: 'It tells you when to wake up!', opts: ['A Clock', 'A Robot', 'A Doll'], ans: 0, exp: 'A clock has a face and two hands to show the time.' },
+          { e: '📚', q: 'What has lots of leaves and pages, yet is not a tree?', h: 'You read it at school!', opts: ['A Book', 'A Car', 'A Hat'], ans: 0, exp: 'A book has many pages full of stories and knowledge.' }
+        ]
+      };
+      let riddleState = { list: [], idx: 0, score: 0, answered: false };
+
+      function startRiddles() {
+        riddleState = { list: [...riddlesData[state.lang]].sort(() => Math.random() - 0.5), idx: 0, score: 0, answered: false };
+        document.getElementById('riddle-play-area').classList.remove('hidden');
+        document.getElementById('riddle-end-area').classList.add('hidden');
+        document.getElementById('riddle-total').textContent = riddleState.list.length;
+        renderRiddle();
+      }
+      function renderRiddle() {
+        riddleState.answered = false;
+        const item = riddleState.list[riddleState.idx];
+        document.getElementById('riddle-num').textContent = riddleState.idx + 1;
+        document.getElementById('riddle-score').textContent = riddleState.score;
+        document.getElementById('riddle-emoji').textContent = item.e;
+        document.getElementById('riddle-question').textContent = item.q;
+        document.getElementById('riddle-hint-text').textContent = item.h;
+        document.getElementById('riddle-hint-text').classList.add('hidden');
+        document.getElementById('riddle-next-box').classList.add('hidden');
+
+        const opts = document.getElementById('riddle-options'); opts.innerHTML = '';
+        item.opts.forEach((o, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-start bg-slate-50 hover:bg-violet-50 border-2 border-slate-200 text-slate-800 font-bold py-3 px-4 rounded-2xl transition active:scale-98';
+          btn.textContent = o;
+          btn.addEventListener('click', () => {
+            if (riddleState.answered) return;
+            riddleState.answered = true;
+            const btns = opts.querySelectorAll('button');
+            if (i === item.ans) {
+              playTone('good'); riddleState.score++; addPoints(3);
+              btn.className = 'w-full text-start bg-emerald-500 border-2 border-emerald-600 text-white font-bold py-3 px-4 rounded-2xl';
+            } else {
+              playTone('bad');
+              btn.className = 'w-full text-start bg-rose-500 border-2 border-rose-600 text-white font-bold py-3 px-4 rounded-2xl shake';
+              btns[item.ans].className = 'w-full text-start bg-emerald-100 border-2 border-emerald-500 text-emerald-900 font-bold py-3 px-4 rounded-2xl';
+            }
+            document.getElementById('riddle-score').textContent = riddleState.score;
+            document.getElementById('riddle-exp-text').textContent = item.exp;
+            document.getElementById('riddle-next-box').classList.remove('hidden');
+          });
+          opts.appendChild(btn);
+        });
+      }
+      document.getElementById('btn-riddle-hint').addEventListener('click', () => {
+        playTone('tap'); document.getElementById('riddle-hint-text').classList.toggle('hidden');
+      });
+      document.getElementById('btn-riddle-next').addEventListener('click', () => {
+        playTone('tap'); riddleState.idx++;
+        if (riddleState.idx < riddleState.list.length) renderRiddle();
+        else {
+          playTone('win');
+          document.getElementById('riddle-play-area').classList.add('hidden');
+          document.getElementById('riddle-end-area').classList.remove('hidden');
+          document.getElementById('riddle-final-score').textContent = riddleState.score;
+          document.getElementById('riddle-final-total').textContent = riddleState.list.length;
+          if (riddleState.score >= 3) fireConfetti();
+        }
+      });
+      document.getElementById('btn-riddle-retry').addEventListener('click', () => { playTone('tap'); startRiddles(); });
+
+      // 3. Memory (Bilingual)
+      const memBank = [
+        { id: 'lion', emoji: '🦁', ar: 'أسد', en: 'Lion' },
+        { id: 'rocket', emoji: '🚀', ar: 'صاروخ', en: 'Rocket' },
+        { id: 'globe', emoji: '🌍', ar: 'الأرض', en: 'Earth' },
+        { id: 'book', emoji: '📖', ar: 'كتاب', en: 'Book' },
+        { id: 'apple', emoji: '🍎', ar: 'تفاحة', en: 'Apple' },
+        { id: 'sun', emoji: '☀️', ar: 'شمس', en: 'Sun' },
+        { id: 'whale', emoji: '🐳', ar: 'حوت', en: 'Whale' },
+        { id: 'tree', emoji: '🌳', ar: 'شجرة', en: 'Tree' }
+      ];
+      let memState = { flipped: [], matched: 0, total: 6, moves: 0, lock: false };
+      function startMemory() {
+        const count = state.difficulty === 'easy' ? 4 : state.difficulty === 'medium' ? 6 : 8;
+        memState = { flipped: [], matched: 0, total: count, moves: 0, lock: false };
+        document.getElementById('mem-matches').textContent = '0';
+        document.getElementById('mem-total').textContent = count;
+        document.getElementById('mem-moves').textContent = '0';
+        document.getElementById('mem-end-banner').classList.add('hidden');
+        const sel = [...memBank].sort(() => Math.random() - 0.5).slice(0, count);
+        const cards = [];
+        sel.forEach(x => { cards.push({ id: x.id, type: 'emoji', content: x.emoji }); cards.push({ id: x.id, type: 'word', content: x[state.lang] }); });
+        cards.sort(() => Math.random() - 0.5);
+        const grid = document.getElementById('mem-grid');
+        grid.className = count === 4 ? 'grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1 content-start' : 'grid grid-cols-3 sm:grid-cols-4 gap-2.5 flex-1 content-start';
+        grid.innerHTML = '';
+        cards.forEach(c => {
+          const el = document.createElement('button');
+          el.className = 'card-flip h-24 sm:h-28 w-full focus:outline-none';
+          el.innerHTML = `<div class="card-inner relative w-full h-full"><div class="card-front absolute inset-0 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl shadow-sm flex items-center justify-center text-white text-2xl font-bold border-2 border-emerald-400">?</div><div class="card-back absolute inset-0 bg-white rounded-2xl shadow-sm border-2 border-emerald-200 flex items-center justify-center p-2 ${c.type === 'emoji' ? 'text-4xl' : 'text-base sm:text-lg font-extrabold text-slate-800'}">${c.content}</div></div>`;
+          el.addEventListener('click', () => {
+            if (memState.lock || el.classList.contains('card-flipped') || el.dataset.matched === '1') return;
+            playTone('tap'); el.classList.add('card-flipped'); memState.flipped.push({ el, c });
+            if (memState.flipped.length === 2) {
+              memState.moves++; document.getElementById('mem-moves').textContent = memState.moves;
+              const [a, b] = memState.flipped;
+              if (a.c.id === b.c.id) {
+                playTone('good'); a.el.dataset.matched = '1'; b.el.dataset.matched = '1';
+                memState.matched++; document.getElementById('mem-matches').textContent = memState.matched; memState.flipped = [];
+                if (memState.matched === memState.total) {
+                  setTimeout(() => {
+                    playTone('win'); fireConfetti();
+                    const s = memState.moves <= memState.total + 3 ? 4 : 2; addStars(s);
+                    document.getElementById('mem-final-moves').textContent = memState.moves;
+                    document.getElementById('mem-earned-stars').textContent = s;
+                    document.getElementById('mem-end-banner').classList.remove('hidden');
+                  }, 350);
+                }
+              } else {
+                memState.lock = true;
+                setTimeout(() => { a.el.classList.remove('card-flipped'); b.el.classList.remove('card-flipped'); memState.flipped = []; memState.lock = false; }, 750);
+              }
+            }
+          });
+          grid.appendChild(el);
+        });
+      }
+      document.getElementById('btn-mem-restart').addEventListener('click', () => { playTone('tap'); startMemory(); });
+      document.getElementById('btn-mem-play-again').addEventListener('click', () => { playTone('tap'); startMemory(); });
+
+      // 4. Quiz (Bilingual)
+      const quizData = {
+        ar: [
+          { cat: 'الفضاء', q: 'ما هو أكبر كوكب في المجموعة الشمسية؟', opts: ['الأرض', 'المشتري', 'المريخ', 'الزهرة'], ans: 1, exp: 'كوكب المشتري هو أكبر كواكب المجموعة الشمسية.' },
+          { cat: 'العلوم', q: 'أي عضو يضخ الدم في جسم الإنسان؟', opts: ['الرئة', 'القلب', 'المعدة', 'الكبد'], ans: 1, exp: 'القلب يضخ الدم المحمّل بالأكسجين إلى كامل الجسم.' },
+          { cat: 'الطبيعة', q: 'كم عدد ألوان قوس قزح؟', opts: ['5 ألوان', '7 ألوان', '9 ألوان', '3 ألوان'], ans: 1, exp: 'يتكوّن قوس قزح من 7 ألوان.' },
+          { cat: 'الجغرافيا', q: 'ما هي أكبر قارة في العالم؟', opts: ['إفريقيا', 'آسيا', 'أوروبا', 'أستراليا'], ans: 1, exp: 'آسيا هي أكبر قارة من حيث المساحة والسكان.' },
+          { cat: 'العلوم', q: 'ما هو الرمز الكيميائي للماء؟', opts: ['CO2', 'H2O', 'O2', 'NaCl'], ans: 1, exp: 'يتكوّن الماء من ذرتي هيدروجين وذرة أكسجين (H2O).' }
+        ],
+        en: [
+          { cat: 'Space', q: 'Which is the largest planet in our solar system?', opts: ['Earth', 'Jupiter', 'Mars', 'Venus'], ans: 1, exp: 'Jupiter is the largest planet in the solar system.' },
+          { cat: 'Science', q: 'Which organ pumps blood through the human body?', opts: ['Lungs', 'Heart', 'Stomach', 'Liver'], ans: 1, exp: 'The heart pumps oxygen-rich blood throughout the body.' },
+          { cat: 'Nature', q: 'How many colors are in a rainbow?', opts: ['5 colors', '7 colors', '9 colors', '3 colors'], ans: 1, exp: 'A rainbow has 7 distinct colors.' },
+          { cat: 'Geography', q: 'Which is the largest continent in the world?', opts: ['Africa', 'Asia', 'Europe', 'Australia'], ans: 1, exp: 'Asia is the largest continent by both area and population.' },
+          { cat: 'Science', q: 'What is the chemical symbol for water?', opts: ['CO2', 'H2O', 'O2', 'NaCl'], ans: 1, exp: 'Water is made of two hydrogen atoms and one oxygen atom (H2O).' }
+        ]
+      };
+      let quizState = { list: [], idx: 0, score: 0, answered: false };
+      function startQuiz() {
+        quizState = { list: [...quizData[state.lang]].sort(() => Math.random() - 0.5), idx: 0, score: 0, answered: false };
+        document.getElementById('quiz-play-area').classList.remove('hidden');
+        document.getElementById('quiz-end-area').classList.add('hidden');
+        document.getElementById('quiz-total').textContent = quizState.list.length;
+        renderQuiz();
+      }
+      function renderQuiz() {
+        quizState.answered = false;
+        const item = quizState.list[quizState.idx];
+        document.getElementById('quiz-num').textContent = quizState.idx + 1;
+        document.getElementById('quiz-score').textContent = quizState.score;
+        document.getElementById('quiz-category').textContent = item.cat;
+        document.getElementById('quiz-question').textContent = item.q;
+        document.getElementById('quiz-explanation-box').classList.add('hidden');
+        const opts = document.getElementById('quiz-options'); opts.innerHTML = '';
+        item.opts.forEach((o, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-start bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 text-slate-800 font-bold py-3 px-4 rounded-2xl transition active:scale-98';
+          btn.textContent = o;
+          btn.addEventListener('click', () => {
+            if (quizState.answered) return;
+            quizState.answered = true;
+            const btns = opts.querySelectorAll('button');
+            if (i === item.ans) {
+              playTone('good'); quizState.score++; addPoints(2);
+              btn.className = 'w-full text-start bg-emerald-500 border-2 border-emerald-600 text-white font-bold py-3 px-4 rounded-2xl';
+            } else {
+              playTone('bad');
+              btn.className = 'w-full text-start bg-rose-500 border-2 border-rose-600 text-white font-bold py-3 px-4 rounded-2xl shake';
+              btns[item.ans].className = 'w-full text-start bg-emerald-100 border-2 border-emerald-500 text-emerald-900 font-bold py-3 px-4 rounded-2xl';
+            }
+            document.getElementById('quiz-score').textContent = quizState.score;
+            document.getElementById('quiz-explanation-text').textContent = item.exp;
+            document.getElementById('quiz-explanation-box').classList.remove('hidden');
+          });
+          opts.appendChild(btn);
+        });
+      }
+      document.getElementById('btn-quiz-next').addEventListener('click', () => {
+        playTone('tap'); quizState.idx++;
+        if (quizState.idx < quizState.list.length) renderQuiz();
+        else {
+          playTone('win');
+          document.getElementById('quiz-play-area').classList.add('hidden');
+          document.getElementById('quiz-end-area').classList.remove('hidden');
+          document.getElementById('quiz-final-score').textContent = quizState.score;
+          document.getElementById('quiz-final-total').textContent = quizState.list.length;
+          if (quizState.score >= 3) fireConfetti();
+        }
+      });
+      document.getElementById('btn-quiz-retry').addEventListener('click', () => { playTone('tap'); startQuiz(); });
+
+      // 5. Words (Bilingual)
+      const wordsData = {
+        ar: [
+          { word: 'قمر', cat: 'الفضاء', emoji: '🌙', hint: 'يضيء السماء ليلاً' },
+          { word: 'أسد', cat: 'الحيوانات', emoji: '🦁', hint: 'ملك الغابة' },
+          { word: 'مدرسة', cat: 'التعليم', emoji: '🏫', hint: 'نتعلم فيها الدروس' },
+          { word: 'صاروخ', cat: 'الفضاء', emoji: '🚀', hint: 'ينطلق إلى الفضاء' },
+          { word: 'مكتبة', cat: 'الثقافة', emoji: '📚', hint: 'مكان مليء بالكتب' }
+        ],
+        en: [
+          { word: 'MOON', cat: 'Space', emoji: '🌙', hint: 'Shines in the night sky' },
+          { word: 'LION', cat: 'Animals', emoji: '🦁', hint: 'King of the jungle' },
+          { word: 'SCHOOL', cat: 'Education', emoji: '🏫', hint: 'Where we learn lessons' },
+          { word: 'ROCKET', cat: 'Space', emoji: '🚀', hint: 'Flies into outer space' },
+          { word: 'PLANET', cat: 'Space', emoji: '🪐', hint: 'Orbits around a star' }
+        ]
+      };
+      let wordState = { list: [], idx: 0, score: 0, pool: [], picked: [], locked: false };
+      function startWords() {
+        wordState = { list: [...wordsData[state.lang]].sort(() => Math.random() - 0.5), idx: 0, score: 0, pool: [], picked: [], locked: false };
+        document.getElementById('word-play-area').classList.remove('hidden');
+        document.getElementById('word-end-area').classList.add('hidden');
+        document.getElementById('word-total').textContent = wordState.list.length;
+        loadWord();
+      }
+      function loadWord() {
+        wordState.locked = false; wordState.picked = [];
+        const item = wordState.list[wordState.idx];
+        document.getElementById('word-num').textContent = wordState.idx + 1;
+        document.getElementById('word-score').textContent = wordState.score;
+        document.getElementById('word-category').textContent = item.cat;
+        document.getElementById('word-emoji').textContent = item.emoji;
+        document.getElementById('word-hint').textContent = item.hint;
+        document.getElementById('word-feedback').textContent = '';
+        wordState.pool = item.word.split('').map((ch, idx) => ({ ch, idx, used: false })).sort(() => Math.random() - 0.5);
+        renderWordUI();
+      }
+      function renderWordUI() {
+        const item = wordState.list[wordState.idx];
+        const slots = document.getElementById('word-answer-slots');
+        const pool = document.getElementById('word-letter-pool');
+        slots.innerHTML = ''; pool.innerHTML = '';
+        for (let i = 0; i < item.word.length; i++) {
+          const b = document.createElement('button');
+          const p = wordState.picked[i];
+          if (p) {
+            b.className = 'w-11 h-11 rounded-xl bg-rose-600 text-white font-extrabold text-xl flex items-center justify-center shadow-sm';
+            b.textContent = p.ch;
+            b.addEventListener('click', () => { if (wordState.locked) return; playTone('tap'); p.used = false; wordState.picked.splice(i, 1); renderWordUI(); });
+          } else {
+            b.className = 'w-11 h-11 rounded-xl bg-white border-2 border-slate-200 text-slate-300 font-bold text-lg flex items-center justify-center';
+            b.textContent = '_'; b.disabled = true;
+          }
+          slots.appendChild(b);
+        }
+        wordState.pool.forEach(lo => {
+          const b = document.createElement('button');
+          b.className = lo.used
+            ? 'w-12 h-12 rounded-xl bg-slate-100 text-slate-300 font-extrabold text-xl border border-slate-200'
+            : 'w-12 h-12 rounded-xl bg-white hover:bg-rose-50 text-slate-800 font-extrabold text-xl border-2 border-rose-200 shadow-sm active:scale-95 transition';
+          b.textContent = lo.ch; b.disabled = lo.used;
+          b.addEventListener('click', () => {
+            if (wordState.locked || lo.used) return;
+            playTone('tap'); lo.used = true; wordState.picked.push(lo); renderWordUI();
+            if (wordState.picked.length === item.word.length) {
+              const formed = wordState.picked.map(x => x.ch).join('');
+              const fb = document.getElementById('word-feedback');
+              if (formed === item.word) {
+                wordState.locked = true; playTone('good'); wordState.score++; addStars(2);
+                document.getElementById('word-score').textContent = wordState.score;
+                fb.textContent = t().wGood; fb.className = 'text-center text-sm font-bold h-5 text-emerald-600';
+                setTimeout(nextWord, 750);
+              } else {
+                playTone('bad'); fb.textContent = t().wBad; fb.className = 'text-center text-sm font-bold h-5 text-rose-600 shake';
+                setTimeout(() => { wordState.pool.forEach(x => x.used = false); wordState.picked = []; fb.textContent = ''; renderWordUI(); }, 650);
+              }
+            }
+          });
+          pool.appendChild(b);
+        });
+      }
+      function nextWord() {
+        wordState.idx++;
+        if (wordState.idx < wordState.list.length) loadWord();
+        else {
+          playTone('win');
+          document.getElementById('word-play-area').classList.add('hidden');
+          document.getElementById('word-end-area').classList.remove('hidden');
+          document.getElementById('word-final-score').textContent = wordState.score;
+          document.getElementById('word-final-total').textContent = wordState.list.length;
+          if (wordState.score >= 3) fireConfetti();
+        }
+      }
+      document.getElementById('btn-word-clear').addEventListener('click', () => {
+        if (wordState.locked) return;
+        playTone('tap'); wordState.pool.forEach(x => x.used = false); wordState.picked = []; renderWordUI();
+      });
+      document.getElementById('btn-word-skip').addEventListener('click', () => { if (!wordState.locked) { playTone('tap'); nextWord(); } });
+      document.getElementById('btn-word-retry').addEventListener('click', () => { playTone('tap'); startWords(); });
+
+      function addPoints(n) { addStars(n); }
+    })();
+  </script>
+</body>
+</html>
